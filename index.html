@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CityPulse — Smart City Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CityPulse</div>
+    <nav aria-label="Main navigation" class="nav">
+      <button data-view="dashboard" class="nav-btn active">Dashboard</button>
+      <button data-view="alerts" class="nav-btn">Alerts & News</button>
+      <button data-view="map" class="nav-btn">City Map</button>
+      <button data-view="feedback" class="nav-btn">Citizen Connect</button>
+    </nav>
+    <div id="datetime" class="datetime" aria-live="polite"></div>
+  </header>
+
+  <main id="app" class="container">
+    <!-- Dashboard view -->
+    <section id="view-dashboard" class="view active" aria-labelledby="dashboard-heading">
+      <h1 id="dashboard-heading" class="view-title">City Overview</h1>
+      <div class="cards">
+        <article class="card">
+          <h2>Temperature</h2>
+          <div class="card-body">
+            <div class="big-value" id="temp-value">-- °C</div>
+            <div class="small">Feels like <span id="temp-feels">-- °C</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Air Quality (AQI)</h2>
+          <div class="card-body">
+            <div id="aqi-gauge" class="gauge" role="img" aria-label="Air quality gauge"></div>
+            <div class="small">AQI: <span id="aqi-value">--</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Traffic Density</h2>
+          <div class="card-body">
+            <div class="traffic-bar" aria-hidden="true">
+              <div id="traffic-fill" class="traffic-fill" style="width:0%"></div>
+            </div>
+            <div class="small"><span id="traffic-text">--</span></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Trend panel -->
+      <section class="chart-area">
+        <div class="trend-header">
+          <h3>Quick Trends (last 6 readings)</h3>
+          <div class="trend-controls">
+            <label for="trend-select" class="visually-hidden">Choose trend</label>
+            <select id="trend-select" aria-label="Select trend">
+              <option value="temp">Temperature (°C)</option>
+              <option value="aqi">Air Quality (AQI)</option>
+              <option value="traffic">Traffic density (%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="trend-body">
+          <div class="trend-stats" aria-hidden="false">
+            <div class="stat">
+              <div class="stat-value" id="stat-min">--</div>
+              <div class="stat-label">Min</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="stat-avg">--</div>
+              <div class="stat-label">Avg</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value" id="stat-max">--</div>
+              <div class="stat-label">Max</div>
+            </div>
+          </div>
+
+          <div class="trend-plot" role="img" aria-label="Sparkline trend">
+            <svg id="trend-chart" viewBox="0 0 600 140" preserveAspectRatio="none" class="trend-chart"></svg>
+            <div class="trend-footer">
+              <div class="trend-note" id="trend-note">Showing Temperature</div>
+              <button id="trend-refresh" class="btn ghost" aria-label="Refresh trend">Regenerate</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Alerts & News view -->
+    <section id="view-alerts" class="view" aria-labelledby="alerts-heading">
+      <h1 id="alerts-heading" class="view-title">City Alerts & News</h1>
+
+      <div class="controls">
+        <div class="filter-group">
+          <label for="category-filter">Category:</label>
+          <select id="category-filter" aria-controls="alerts-list">
+            <option value="all">All</option>
+            <option value="traffic">Traffic</option>
+            <option value="weather">Weather</option>
+            <option value="health">Health</option>
+            <option value="public">Public Notice</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sort-by">Sort by:</label>
+          <select id="sort-by" aria-controls="alerts-list">
+            <option value="time-desc">Newest</option>
+            <option value="time-asc">Oldest</option>
+            <option value="severity-desc">Severity high → low</option>
+            <option value="severity-asc">Severity low → high</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <input id="alerts-search" placeholder="Search alerts..." aria-label="Search alerts" />
+        </div>
+      </div>
+
+      <ul id="alerts-list" class="alerts-list" role="list"></ul>
+    </section>
+
+    <!-- Map view -->
+    <section id="view-map" class="view" aria-labelledby="map-heading">
+      <h1 id="map-heading" class="view-title">Interactive City Map</h1>
+
+      <div class="map-area">
+        <!-- Grid of stylized zones (clickable cards) -->
+        <div class="map-grid" role="application" aria-label="City zones">
+          <!-- Parks -->
+          <button class="zone-card" data-zone="parks" aria-labelledby="z-parks" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 2C9 6 5 7 5 10c0 2.5 2 3 2 3H7v6h10v-6s2-.5 2-3c0-3-4-4-7-8z" fill="#1f6feb"/><rect x="10" y="18" width="4" height="4" rx="1" fill="#0b1220"/></svg>
+            </div>
+            <div class="zone-label" id="z-parks">Parks</div>
+            <div class="zone-meta">Green spaces · Open 5:00–20:00</div>
+          </button>
+
+          <!-- Hospitals -->
+          <button class="zone-card" data-zone="hospitals" aria-labelledby="z-hospitals" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><rect x="3" y="6" width="18" height="14" rx="2" fill="#ef4444"/><path d="M9 11h6M12 9v8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div class="zone-label" id="z-hospitals">Hospitals</div>
+            <div class="zone-meta">24/7 Emergencies</div>
+          </button>
+
+          <!-- Schools -->
+          <button class="zone-card" data-zone="schools" aria-labelledby="z-schools" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><polygon points="12 3 2 8 12 13 22 8 12 3" fill="#f59e0b"/><rect x="7" y="13" width="10" height="6" rx="1" fill="#0b1220"/></svg>
+            </div>
+            <div class="zone-label" id="z-schools">Schools</div>
+            <div class="zone-meta">Primary & higher ed.</div>
+          </button>
+
+          <!-- Restaurants -->
+          <button class="zone-card" data-zone="restaurants" aria-labelledby="z-restaurants" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><path d="M7 2v9M12 2v9" stroke="#0b1220" stroke-width="1.6" stroke-linecap="round"/><path d="M5 16c1.5 2 4 3 7 3s5.5-1 7-3" stroke="#8b5cf6" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div class="zone-label" id="z-restaurants">Restaurants</div>
+            <div class="zone-meta">Local food & cafés</div>
+          </button>
+
+          <!-- Grocery -->
+          <button class="zone-card" data-zone="grocery" aria-labelledby="z-grocery" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><path d="M4 7h16l-1 9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7z" fill="#06b6d4"/><circle cx="9" cy="13.5" r="1.2" fill="#fff"/><circle cx="15" cy="13.5" r="1.2" fill="#fff"/></svg>
+            </div>
+            <div class="zone-label" id="z-grocery">Grocery</div>
+            <div class="zone-meta">Markets & supermarkets</div>
+          </button>
+
+          <!-- Malls -->
+          <button class="zone-card" data-zone="malls" aria-labelledby="z-malls" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><path d="M6 2h12l-1 6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 2z" fill="#8b5cf6"/><path d="M4 11v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8" stroke="#111827" stroke-width="1"/></svg>
+            </div>
+            <div class="zone-label" id="z-malls">Malls</div>
+            <div class="zone-meta">Shopping & leisure</div>
+          </button>
+
+          <!-- Industrial -->
+          <button class="zone-card" data-zone="industrial" aria-labelledby="z-industrial" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><rect x="3" y="9" width="18" height="12" rx="1.2" fill="#64748b"/><path d="M7 9v-3l3 3v-3l3 3v-3l4 3" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>
+            </div>
+            <div class="zone-label" id="z-industrial">Industrial</div>
+            <div class="zone-meta">Restricted access</div>
+          </button>
+
+          <!-- Police -->
+          <button class="zone-card" data-zone="police" aria-labelledby="z-police" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 3l7 4v6a7 7 0 0 1-14 0V7l7-4z" fill="#0ea5a4"/><circle cx="12" cy="11" r="1.4" fill="#fff"/></svg>
+            </div>
+            <div class="zone-label" id="z-police">Police</div>
+            <div class="zone-meta">Safety & emergency</div>
+          </button>
+
+          <!-- Library -->
+          <button class="zone-card" data-zone="library" aria-labelledby="z-library" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><rect x="4" y="5" width="16" height="14" rx="1" fill="#fef3c7"/><path d="M8 9h8M8 13h8" stroke="#111827" stroke-width="1.2"/></svg>
+            </div>
+            <div class="zone-label" id="z-library">Library</div>
+            <div class="zone-meta">Public library & archives</div>
+          </button>
+
+          <!-- Transport -->
+          <button class="zone-card" data-zone="transport" aria-labelledby="z-transport" tabindex="0">
+            <div class="zone-icon">
+              <svg viewBox="0 0 24 24" width="36" height="36"><rect x="3" y="6" width="18" height="10" rx="2" fill="#60a5fa"/><circle cx="8" cy="17" r="1.5" fill="#111827"/><circle cx="16" cy="17" r="1.5" fill="#111827"/></svg>
+            </div>
+            <div class="zone-label" id="z-transport">Transport</div>
+            <div class="zone-meta">Bus stops & train</div>
+          </button>
+        </div>
+
+        <!-- right-side panel: shows details for selected zone -->
+        <aside id="zone-panel" class="zone-panel" aria-live="polite" hidden>
+          <button id="close-zone" class="close-btn" aria-label="Close zone details">✕</button>
+          <h2 id="zone-title">Zone</h2>
+          <p id="zone-desc"></p>
+          <ul id="zone-contacts" class="contacts"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Feedback view -->
+    <section id="view-feedback" class="view" aria-labelledby="feedback-heading">
+      <h1 id="feedback-heading" class="view-title">Feedback & Citizen Connect</h1>
+      <form id="feedback-form" class="feedback-form" novalidate>
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input id="name" name="name" required minlength="2" />
+          <span class="error" id="err-name" aria-live="polite"></span>
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" name="email" required type="email" />
+          <span class="error" id="err-email" aria-live="polite"></span>
+        </div>
+
+        <div class="form-row">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" minlength="10" required></textarea>
+          <span class="error" id="err-message" aria-live="polite"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Send Feedback</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modal overlay for confirmations and details -->
+  <div id="overlay" class="overlay" hidden>
+    <div id="overlay-card" class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <button id="overlay-close" class="close-btn" aria-label="Close dialog">✕</button>
+      <h2 id="overlay-title"></h2>
+      <div id="overlay-content"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> CityPulse — Demo</div>
+    <div class="footer-links">Made with HTML · CSS · JS</div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
